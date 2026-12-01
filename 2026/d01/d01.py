@@ -15,16 +15,16 @@ def part1(ids: tuple[int, ...], order_desc=True) -> int:
     else:
         target_counts = sorted(set(sorted(counts.values())[:3]))
 
-    common_ids = []
+    target_ids = []
     for n in target_counts:
         for i in counts:
             if counts[i] == n:
-                common_ids.append(i)
+                target_ids.append(i)
 
     # The logic above accounts for duplicate top count values, although
     # the problem can become ambigous if there are too many IDs per count
     # value. I assume that AoC wouldn't do that...
-    return prod(common_ids[:3])
+    return prod(target_ids[:3])
 
 
 def part2(ids: tuple[int, ...]) -> int:
