@@ -35,8 +35,16 @@ def part2(treemap: tuple) -> int:
     for t1, t2 in itertools.combinations(trees, 2):
         x1, y1 = min(t1, t2)
         x2, y2 = max(t1, t2)
-        # Avoid duplicates by only considering the first square side
-        # where x2 > x1 and y2 >= y1
+        # Avoid duplicates by only starting with the side
+        # where x2 > x1 and y2 >= y1. That is, squares
+        # with points in this order:
+        #
+        #        1
+        #      /   \
+        #     4     2
+        #      \   /
+        #        3
+        #
         if x2 <= x1 or y2 < y1:
             continue
         # We have points 1 and 2. Check points 3 and 4.
