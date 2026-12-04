@@ -1,5 +1,8 @@
 #!/usr/bin/python3 -u
 
+import itertools
+
+
 def part1(treemap: tuple) -> int:
     treecount = 0
     xlen = len(treemap[0])
@@ -18,8 +21,35 @@ def part1(treemap: tuple) -> int:
     return treecount
 
 
-def part2() -> int:
-    return -99
+def part2(treemap: tuple) -> int:
+    treecount = 0
+    trees = set()
+    xlen = len(treemap[0])
+    ylen = len(treemap)
+
+    for y in range(ylen):
+        for x in range(xlen):
+            if treemap[y][x] == '#':
+                trees.add((x, y))
+
+    for t1, t2 in itertools.combinations(trees, 2):
+        x1, y1 = min(t1, t2)
+        x2, y2 = max(t1, t2)
+        # Avoid duplicates by only considering the first square side
+        # where x2 > x1 and y2 >= y1
+        if x2 <= x1 or y2 < y1:
+            continue
+        # We have points 1 and 2. Check points 3 and 4.
+        dx = x2 - x1
+        dy = y2 - y1
+        x3 = x2 - dy
+        y3 = y2 + dx
+        x4 = x1 - dy
+        y4 = y1 + dx
+        if (x3, y3) in trees and (x4, y4) in trees:
+            treecount += 1
+
+    return treecount
 
 
 def parse_input(fname: str) -> tuple[tuple, ...]:
@@ -30,12 +60,13 @@ def parse_input(fname: str) -> tuple[tuple, ...]:
 def main():
     input_files = (
         'input/sample_input.txt',
+        'input/sample_input2.txt',
         'input/input.txt',
     )
     for inpf in input_files:
         inp = parse_input(inpf)
         print("Part 1 answer =", part1(inp))
-        print("Part 2 answer =", part2())
+        print("Part 2 answer =", part2(inp))
         print()
 
 
