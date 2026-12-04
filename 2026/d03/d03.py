@@ -68,7 +68,7 @@ def parse_input(fname: str) -> tuple[tuple, ...]:
 def main():
     input_files = (
         'input/sample_input.txt',
-        'input/sample_input2.txt',
+        'input/sample_input_2.txt',
         'input/input.txt',
     )
     for inpf in input_files:
