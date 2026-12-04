@@ -43,8 +43,35 @@ def part1(barcodes: tuple[str, ...]) -> int:
     return total_inst
 
 
-def part2() -> int:
-    return -99
+def can_work(barcode: str, k: int) -> bool:
+    # pad the barcode with trailing '?'s to be a multiple of k; this depends
+    # on python modulo behavior with negative numerators
+    b = barcode + '?' * (-len(barcode) % k)
+    assert len(b) % k == 0
+    t = list(b[:k])  # instructions template
+    # check the template against each segment of b and return False if a
+    # logical inconsistency is found
+    for i in range(k, len(b), k):
+        bseg = b[i:i + k]
+        for j in range(k):
+            if bseg[j] == '?':
+                continue
+            if t[j] == '?':
+                t[j] = bseg[j]
+                continue
+            if bseg[j] != t[j]:
+                return False
+
+    return True
+
+
+def part2(barcode_segments: tuple[str, ...]) -> int:
+    barcode = ''.join(barcode_segments)
+    k = -1
+    for k in range(1, len(barcode) + 1):
+        if can_work(barcode, k):
+            break
+    return k
 
 
 def parse_input(fname: str) -> tuple[str, ...]:
@@ -55,12 +82,13 @@ def parse_input(fname: str) -> tuple[str, ...]:
 def main():
     input_files = (
         'input/sample_input.txt',
+        'input/sample_input_2.txt',
         'input/input.txt',
     )
     for inpf in input_files:
         inp = parse_input(inpf)
         print("Part 1 answer =", part1(inp))
-        print("Part 2 answer =", part2())
+        print("Part 2 answer =", part2(inp))
         print()
 
 
