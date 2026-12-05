@@ -31,9 +31,6 @@ class Microwave:
 
         return self.display
 
-    def clear(self) -> None:
-        self.display = 0
-
 
 def part1(buttons: tuple[str, ...]) -> int:
     reachable = set()
@@ -41,7 +38,7 @@ def part1(buttons: tuple[str, ...]) -> int:
 
     for pcount in range(1, 4):
         for bs in itertools.product(range(len(buttons)), repeat=pcount):
-            m.clear()
+            m.display = 0
             for b in bs:
                 m.press(b)
             reachable.add(m.display)
@@ -49,8 +46,28 @@ def part1(buttons: tuple[str, ...]) -> int:
     return sum(reachable)
 
 
-def part2() -> int:
-    return -99
+def part2(buttons: tuple[str, ...]) -> int:
+    # just do a DFS from 0
+    visited = set()
+    stack = [0]
+    m = Microwave(buttons)
+
+    while stack:
+        node = stack.pop()
+        m.display = node
+        if node not in visited:
+            visited.add(node)
+
+        display_initial = m.display
+        for i in range(len(buttons)):
+            m.press(i)  # update m.display
+            if m.display > 9999:
+                m.display = display_initial
+            if m.display not in visited:
+                stack.append(m.display)
+            m.display = display_initial
+
+    return sum(visited)
 
 
 def parse_input(fname: str) -> tuple[str, ...]:
@@ -66,7 +83,7 @@ def main():
     for inpf in input_files:
         inp = parse_input(inpf)
         print("Part 1 answer =", part1(inp))
-        print("Part 2 answer =", part2())
+        print("Part 2 answer =", part2(inp))
         print()
 
 
