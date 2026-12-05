@@ -2,28 +2,34 @@
 
 from collections.abc import Callable
 import itertools
+import re
 
 type Op = Callable[[int], int]
 
 
 def parse_button(b: str) -> Op:
-    cmd = b[1:-1]  # strip the brackets
+    if not (mo := re.fullmatch(r'\[(.+)]', b)):
+        raise ValueError(f"Malformed button: {b!r}")
+    cmd = mo.group(1)
+
     if cmd == 'oct':
         return lambda d: int(oct(d)[2:])
     if cmd == 'bksp':
         return lambda d: d // 10
-    if cmd.isdigit():
+    if re.fullmatch(r'[0-9]+', cmd):
         return lambda d: int(str(d) + cmd)
-    if cmd.startswith('*'):
-        n = int(cmd[1:])
+    if mo := re.fullmatch(r'\*([0-9]+)', cmd):
+        n = int(mo.group(1))
         return lambda d: d * n
-    if cmd.startswith('/'):
-        n = int(cmd[1:])
+    if mo := re.fullmatch(r'/([0-9]+)', cmd):
+        n = int(mo.group(1))
+        if n == 0:
+            raise ValueError(f"Division by zero: {b!r}")
         return lambda d: d // n
-    if '->' in cmd:
-        old, new = cmd.split('->')
-        return lambda d: int(str(d).replace(old, new))
-    raise ValueError(f"Unrecognized button: {b}")
+    if mo := re.fullmatch(r'([0-9]+)->([0-9]*)', cmd):
+        old, new = mo.groups()
+        return lambda d: int(str(d).replace(old, new) or '0')
+    raise ValueError(f"Unrecognized button: {b!r}")
 
 
 def part1(buttons: tuple[str, ...]) -> int:
