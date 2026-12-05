@@ -12,8 +12,8 @@ class Microwave:
     def press(self, bnum: int) -> int:
         b = self.buttons[bnum]
         if mo := re.fullmatch(r'\[(\d+)]', b):
-            n = int(mo.group(1))
-            self.display = self.display * 10 + n
+            s = mo.group(1)
+            self.display = int(str(self.display) + s)
         elif mo := re.fullmatch(r'\[\*(\d+)]', b):
             n = int(mo.group(1))
             self.display *= n
@@ -28,6 +28,8 @@ class Microwave:
             self.display = int(oct(self.display)[2:])
         elif b == '[bksp]':
             self.display //= 10
+        else:
+            raise ValueError(f"Unrecognized button: {b}")
 
         return self.display
 
@@ -55,8 +57,9 @@ def part2(buttons: tuple[str, ...]) -> int:
     while stack:
         node = stack.pop()
         m.display = node
-        if node not in visited:
-            visited.add(node)
+        if node in visited:
+            continue
+        visited.add(node)
 
         display_initial = m.display
         for i in range(len(buttons)):
