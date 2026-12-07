@@ -7,26 +7,18 @@ import aocutils  # noqa: E402 F401
 
 
 def part1(lg: defaultdict[int, list]) -> int:
-    corners = []
-    for lid in lg:
-        if len(lg[lid]) == 2:
-            corners.append(lid)
+    corners = [lid for lid, neighbors in lg.items() if len(neighbors) == 2]
     assert len(corners) == 4
 
-    corner_distances = []
-    for c in corners:
-        d = aocutils.shortest_paths(lg, c)[0]
-        corner_distances.append(d)
+    corner_distances = [aocutils.shortest_paths(lg, c)[0] for c in corners]
 
     # The middle light is the one equidistant from all four corners
-    middle_lid = -1
     for lid in lg:
-        if (corner_distances[0][lid] == corner_distances[1][lid]
-                == corner_distances[2][lid] == corner_distances[3][lid]):
-            middle_lid = lid
-            break
+        first = corner_distances[0][lid]
+        if all(d[lid] == first for d in corner_distances[1:]):
+            return lid
 
-    return middle_lid
+    return -1
 
 
 def part2() -> int:
@@ -38,11 +30,10 @@ def parse_input(fname: str) -> defaultdict[int, list]:
     with open(fname) as file:
         for line in file:
             lids = [int(x) for x in line.strip().replace("-", ",").split(",")]
-            a = lids[0]
-            b = lids[1:]
-            for adjlid in b:
-                lightgraph[a].append((adjlid, 1))
-                lightgraph[adjlid].append((a, 1))
+            thislid = lids[0]
+            for adjlid in lids[1:]:
+                lightgraph[thislid].append((adjlid, 1))
+                lightgraph[adjlid].append((thislid, 1))
     return lightgraph
 
 
