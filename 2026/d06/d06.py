@@ -21,11 +21,22 @@ def part1(lg: defaultdict[int, list]) -> int:
     return -1
 
 
+def path_between(lg: defaultdict[int, list], start: int, end: int) -> list[int]:
+    """Light IDs along the shortest path from start to end, inclusive."""
+    _, prev = aocutils.shortest_paths(lg, start)
+    path = [end]
+    while path[-1] != start:
+        path.append(prev[path[-1]])
+    return path[::-1]
+
+
 def grid_init(lg: defaultdict[int, list]) -> list[list[int]]:
     """Return a 2d list representing the grid of lights.
-    Corners and the first and last rows will be filled in with the correct
-    light IDs. This approach uses the fact that the edges of the grid consist
-    of the short paths between corners. Corner arrangement:
+    This takes care of "solving" the grid by placing the lights in the correct
+    position. It achieves this by using the shortest_path algorithm to fill in
+    the top and bottom rows after finding and orienting the four corners. From
+    there it fills in the vertical columns.
+    Corner arrangement:
     A..B
     ....
     C..D
@@ -33,41 +44,18 @@ def grid_init(lg: defaultdict[int, list]) -> list[list[int]]:
     corners = [lid for lid, neighbors in lg.items() if len(neighbors) == 2]
     assert len(corners) == 4
 
-    # artibrarily place one corner at (0, 0) and then fix the remaining corners
+    # arbitrarily place one corner at (0, 0) and then fix the remaining corners
     cornerA = corners[0]
-    dist, prev = aocutils.shortest_paths(lg, cornerA)
+    dist, _ = aocutils.shortest_paths(lg, cornerA)
     ds = sorted([(key, dist[key]) for key in corners[1:]], key=lambda x: x[1])
     cornerB = ds[0][0]
     cornerC = ds[1][0]
     cornerD = ds[2][0]
 
-    # create the grid and place the four corners
-    grid_rows = dist[cornerC] + 1
-    grid_cols = dist[cornerB] + 1
-    grid = [[-1] * grid_cols for _ in range(grid_rows)]
-    grid[0][0] = cornerA
-    grid[0][grid_cols - 1] = cornerB
-    grid[grid_rows - 1][0] = cornerC
-    grid[grid_rows - 1][grid_cols - 1] = cornerD
-
-    # fill in the first row
-    lid = cornerB
-    col = grid_cols - 2
-    while col > 0:
-        plid = prev[lid]
-        grid[0][col] = plid
-        lid = plid
-        col -= 1
-
-    # fill in the last row
-    dist, prev = aocutils.shortest_paths(lg, cornerC)
-    lid = cornerD
-    col = grid_cols - 2
-    while col > 0:
-        plid = prev[lid]
-        grid[grid_rows - 1][col] = plid
-        lid = plid
-        col -= 1
+    top = path_between(lg, cornerA, cornerB)
+    bottom = path_between(lg, cornerC, cornerD)
+    columns = [path_between(lg, t, b) for t, b in zip(top, bottom)]
+    grid = [list(row) for row in zip(*columns)]  # transpose columns into rows
 
     return grid
 
@@ -97,38 +85,25 @@ def grid_orient(grid: list[list[int]]) -> tuple[list[list[int]], int, int]:
         r2, c2 = lid_coords(2, testgrid)
         r3, c3 = lid_coords(3, testgrid)
 
-        dr, dc = r1 - 30, c1 - 47
-        if r2 - dr == 59 and c2 - dc == 29 and r3 - dr == 35 and c3 - dc == 56:
-            return testgrid, dc, dr
+        dr, dc = 30 - r1, 47 - c1
+        if r2 + dr == 59 and c2 + dc == 29 and r3 + dr == 35 and c3 + dc == 56:
+            return testgrid, dr, dc
 
-    return [[-1]], -1, -1
+    raise ValueError("no orientation fits")
 
 
-def part2(lg: defaultdict[int, list]) -> tuple[int, int]:
+def part2(lg: defaultdict[int, list]) -> tuple[int, int] | None:
     if 2026 not in lg:
         # only process part2() on the full problem input, not the sample input
-        return -555
+        return None
 
     grid = grid_init(lg)
 
-    # fill in the grid's vertical columns using shortest path info.
-    rows = len(grid)
-    for col, lid_top in enumerate(grid[0]):
-        dist, prev = aocutils.shortest_paths(lg, lid_top)
-        lid_bottom = grid[rows - 1][col]
-        lid = lid_bottom
-        row = rows - 2
-        while row > 0:
-            plid = prev[lid]
-            grid[row][col] = plid
-            lid = plid
-            row -= 1
-
     # now orient the grid properly according the puzzle rules
-    grid, xoff, yoff = grid_orient(grid)
-    y, x = lid_coords(2026, grid)
+    grid, dr, dc = grid_orient(grid)
+    r, c = lid_coords(2026, grid)
 
-    return x - xoff, y - yoff
+    return c + dc, r + dr
 
 
 def parse_input(fname: str) -> defaultdict[int, list]:
