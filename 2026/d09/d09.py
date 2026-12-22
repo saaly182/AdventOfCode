@@ -16,7 +16,9 @@ class Grid:
     _STEPS = {'N': (-1, 0, 'S'), 'S': (1, 0, 'N'),
               'E': (0, 1, 'W'), 'W': (0, -1, 'E')}
 
-    def __init__(self, g: tuple[tuple[str], ...]):
+    _BASE_TIMES = {'|': 2, '-': 3, 'F': 5, '7': 7, 'L': 11, 'J': 13}
+
+    def __init__(self, g: tuple[tuple[str, ...], ...]):
         self.grid = [list(row) for row in g]
 
     def show(self) -> None:
@@ -68,35 +70,25 @@ class Grid:
                         self.grid[r][c] = fits[0]
                         update_count += 1
 
-    def print_time(self) -> int:
-        base_times = {
-            '|': 2,
-            '-': 3,
-            'F': 5,
-            '7': 7,
-            'L': 11,
-            'J': 13,
-        }
+    def total_print_time(self) -> int:
         t = 0
         for r, row in enumerate(self.grid):
             for c, tile in enumerate(row):
-                if tile not in base_times:
-                    continue
-                t += (base_times[tile] * (1 + r + 1000 * c))
+                t += (self._BASE_TIMES.get(tile, 0) * (1 + r + 1000 * c))
         return t
 
 
-def part1(grid: tuple[tuple[str], ...]) -> int:
+def part1(grid: tuple[tuple[str, ...], ...]) -> int:
     g = Grid(grid)
     g.resolve_traces()
-    return g.print_time()
+    return g.total_print_time()
 
 
 def part2() -> int:
     return -99
 
 
-def parse_input(fname: str) -> tuple[tuple[str], ...]:
+def parse_input(fname: str) -> tuple[tuple[str, ...], ...]:
     with open(fname) as file:
         return tuple(tuple(line.rstrip()) for line in file.readlines())
 
