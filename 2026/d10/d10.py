@@ -67,10 +67,9 @@ def part1(regions: list[Region]) -> int:
     """
     instruction_counts = []
     for reg in regions:
-        g = reg.grid
         ic = 0
         for rs in reg.robot_starts:
-            ic += bfs_shelter_distance(g, rs)
+            ic += bfs_shelter_distance(reg.grid, rs)
         instruction_counts.append(ic)
     return math.prod(instruction_counts)
 
